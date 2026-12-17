@@ -1,0 +1,38 @@
+name: Build FNF Chart Studio APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "FNF_Chart_Studio_Android_Project.zip"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Extrair projeto
+        run: |
+          unzip FNF_Chart_Studio_Android_Project.zip -d projeto
+          find projeto -name gradlew -exec chmod +x {} \;
+          echo "ROOT=$(dirname "$(find projeto -name gradlew | head -n 1)")" >> $GITHUB_ENV
+
+      - name: Compilar APK
+        run: |
+          cd "$ROOT"
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FNF-Chart-Studio-APK
+          path: "**/build/outputs/apk/debug/*.apk"
