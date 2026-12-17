@@ -1,10 +1,9 @@
+
 name: Build FNF Chart Studio APK
 
 on:
   push:
   workflow_dispatch:
-    paths:
-      - "FNF_Chart_Studio_Android_Project.zip"
 
 jobs:
   build:
@@ -23,13 +22,18 @@ jobs:
       - name: Extrair projeto
         run: |
           unzip FNF_Chart_Studio_Android_Project.zip -d projeto
-          find projeto -name gradlew -exec chmod +x {} \;
-          echo "ROOT=$(dirname "$(find projeto -name gradlew | head -n 1)")" >> $GITHUB_ENV
+          ROOT=$(dirname "$(find projeto -name settings.gradle.kts -print -quit)")
+          echo "ROOT=$ROOT" >> $GITHUB_ENV
+
+      - name: Instalar Gradle
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o gradle.zip
+          unzip gradle.zip -d "$RUNNER_TEMP"
 
       - name: Compilar APK
         run: |
           cd "$ROOT"
-          ./gradlew assembleDebug
+          "$RUNNER_TEMP/gradle-8.9/bin/gradle" assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
