@@ -1,8 +1,8 @@
 name: Build FNF Chart Studio APK
 
 on:
-  workflow_dispatch:
   push:
+  workflow_dispatch:
     paths:
       - "FNF_Chart_Studio_Android_Project.zip"
 
