@@ -1,4 +1,5 @@
 
+
 name: Build FNF Chart Studio APK
 
 on:
@@ -30,20 +31,22 @@ jobs:
           curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o gradle.zip
           unzip gradle.zip -d "$RUNNER_TEMP"
 
-      
-      - name: Configurar Java 17 no projeto
+      - name: Configurar Java 17
         run: |
           sed -i '/android {/a\
               compileOptions {\
                   sourceCompatibility JavaVersion.VERSION_17\
                   targetCompatibility JavaVersion.VERSION_17\
-              }\
-              kotlinOptions {\
-                  jvmTarget = "17"\
               }' "$ROOT/app/build.gradle.kts"
+
+      - name: Compilar APK
+        run: |
+          cd "$ROOT"
+          "$RUNNER_TEMP/gradle-8.9/bin/gradle" assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: FNF-Chart-Studio-APK
           path: "**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
